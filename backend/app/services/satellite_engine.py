@@ -96,22 +96,40 @@ class SatelliteEngine:
 
         tile_url = f"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{zoom}/{ytile}/{xtile}"
 
-        async with httpx.AsyncClient(timeout=20.0) as client:
-            resp = await client.get(tile_url)
-            if resp.status_code == 200 and len(resp.content) > 1000:
-                img_bytes = resp.content
-                filename = f"sat_{lat:.4f}_{lon:.4f}_z{zoom}.jpg"
-                file_path = settings.SATELLITE_DIR / filename
-                with open(file_path, "wb") as f:
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                resp = await client.get(tile_url)
+                if resp.status_code == 200 and len(resp.content) > 1000:
+                    img_bytes = resp.content
+                    filename = f"sat_{lat:.4f}_{lon:.4f}_z{zoom}.jpg"
+                    settings.SATELLITE_DIR.mkdir(parents=True, exist_ok=True)
+                    file_path = settings.SATELLITE_DIR / filename
+                    with open(file_path, "wb") as f:
+                        f.write(img_bytes)
+                    return img_bytes, filename
+                else:
+                    # Fallback to standard tile
+                    fallback_url = f"https://tile.openstreetmap.org/{zoom}/{xtile}/{ytile}.png"
+                    resp_fallback = await client.get(fallback_url, headers={"User-Agent": "AgriSenseAI/1.0"})
+                    img_bytes = resp_fallback.content
+                    filename = f"map_{lat:.4f}_{lon:.4f}_z{zoom}.png"
+                    settings.SATELLITE_DIR.mkdir(parents=True, exist_ok=True)
+                    with open(settings.SATELLITE_DIR / filename, "wb") as f:
+                        f.write(img_bytes)
+                    return img_bytes, filename
+        except Exception as e:
+            logger.warning(f"Satellite tile fetch failed (generating blank fallback): {e}")
+            filename = f"fallback_{lat:.4f}_{lon:.4f}_z{zoom}.png"
+            buf = io.BytesIO()
+            Image.new("RGB", (256, 256), color=(82, 118, 68)).save(buf, format="PNG")
+            img_bytes = buf.getvalue()
+            try:
+                settings.SATELLITE_DIR.mkdir(parents=True, exist_ok=True)
+                with open(settings.SATELLITE_DIR / filename, "wb") as f:
                     f.write(img_bytes)
-                return img_bytes, filename
-            else:
-                # Fallback to standard tile
-                fallback_url = f"https://tile.openstreetmap.org/{zoom}/{xtile}/{ytile}.png"
-                resp_fallback = await client.get(fallback_url, headers={"User-Agent": "AgriSenseAI/1.0"})
-                img_bytes = resp_fallback.content
-                filename = f"map_{lat:.4f}_{lon:.4f}_z{zoom}.png"
-                return img_bytes, filename
+            except Exception:
+                pass
+            return img_bytes, filename
 
     @classmethod
     async def _fetch_agromonitoring_data(
