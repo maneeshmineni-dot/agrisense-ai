@@ -90,7 +90,33 @@ CREATE TRIGGER on_auth_user_created
     AFTER INSERT ON auth.users
     FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
--- 5. Missing Tables & Fixes
+-- 5. Core Farm & AI Recommendation Tables
+CREATE TABLE IF NOT EXISTS public.farms (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID DEFAULT '00000000-0000-0000-0000-000000000000'::uuid,
+    farm_name TEXT NOT NULL,
+    total_area_acres NUMERIC(10, 2) DEFAULT 5.0,
+    soil_type TEXT,
+    primary_water_source TEXT,
+    center_latitude DOUBLE PRECISION,
+    center_longitude DOUBLE PRECISION,
+    boundary_polygon JSONB,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.ai_recommendations (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    farm_id UUID NOT NULL REFERENCES public.farms(id) ON DELETE CASCADE,
+    target_season TEXT,
+    recommended_crop TEXT,
+    recommended_variety TEXT,
+    confidence_score NUMERIC(4, 3),
+    summary_rationale TEXT,
+    full_gemini_payload JSONB,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 6. Supporting Tables & Fixes
 CREATE TABLE IF NOT EXISTS public.fertilizer_logs (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     farm_id UUID NOT NULL REFERENCES public.farms(id) ON DELETE CASCADE,
@@ -125,9 +151,17 @@ CREATE TABLE IF NOT EXISTS public.satellite_snapshots (
 );
 
 -- Enable RLS and permissive policies on all tables
+ALTER TABLE public.farms ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.ai_recommendations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.fertilizer_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.farmer_feedback ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.satellite_snapshots ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow public all on farms" ON public.farms;
+CREATE POLICY "Allow public all on farms" ON public.farms FOR ALL USING (true);
+
+DROP POLICY IF EXISTS "Allow public all on ai_recommendations" ON public.ai_recommendations;
+CREATE POLICY "Allow public all on ai_recommendations" ON public.ai_recommendations FOR ALL USING (true);
 
 DROP POLICY IF EXISTS "Allow public all on fertilizer_logs" ON public.fertilizer_logs;
 CREATE POLICY "Allow public all on fertilizer_logs" ON public.fertilizer_logs FOR ALL USING (true);
