@@ -98,8 +98,12 @@ class WeatherEngine:
                         "soil_moisture_100_255cm_m3_m3": 0.30,
                     },
                 },
-                "daily_14_day_forecast": [],
-                "agronomic_water_balance_summary": "Live weather feed temporarily unavailable; showing regional baseline.",
+                "forecast_14_days": [],
+                "agronomic_summary": {
+                    "total_predicted_14d_rainfall_mm": 0.0,
+                    "average_daily_evapotranspiration_mm": 4.2,
+                    "soil_moisture_status": cls._classify_soil_moisture(0.23),
+                },
                 "fallback_used": True,
                 "error_detail": str(e),
             }
