@@ -167,8 +167,8 @@ The farmer has attached a close-up photo of their crop/leaf. Visually inspect th
 
         contents.append(prompt_text)
 
-        # Try primary Gemini 3.6 Flash model with 30s timeout
-        models_to_try = ["gemini-3.6-flash", "gemini-flash-latest", "gemini-3.7-flash"]
+        # Try primary Gemini 3.8 Flash model with 30s timeout
+        models_to_try = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-flash-latest"]
         last_error = None
 
         for model_name in models_to_try:
@@ -269,7 +269,7 @@ Guidelines:
 2. For specific farming questions, provide concise, scientifically accurate ICAR-grounded recommendations with exact dosages per acre.
 3. Keep responses natural, helpful, encouraging, and under 3-4 sentences unless detailed step-by-step instructions are asked.
 """
-        models_to_try = ["gemini-3.6-flash", "gemini-3.7-flash", "gemini-flash-latest"]
+        models_to_try = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-flash-latest"]
         for model_name in models_to_try:
             try:
                 response = client.models.generate_content(

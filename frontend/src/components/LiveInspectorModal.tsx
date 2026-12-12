@@ -20,7 +20,8 @@ export default function LiveInspectorModal({ isOpen, onClose }: LiveInspectorMod
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await fetch(`http://localhost:8000/api/live-inspect?latitude=${lat}&longitude=${lon}`);
+      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+      const res = await fetch(`${backendUrl}/api/live-inspect?latitude=${lat}&longitude=${lon}`);
       if (res.ok) {
         const data = await res.json();
         setInspectData(data);

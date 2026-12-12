@@ -74,8 +74,9 @@ export default function ImageSlider({
   const ytile = Math.floor(((1 - Math.asinh(Math.tan(latRad)) / Math.PI) / 2) * n);
   const liveTileUrl = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ytile}/${xtile}`;
 
+  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
   const imgSrc = opticalImageUrl
-    ? `http://localhost:8000${opticalImageUrl}`
+    ? `${backendUrl}${opticalImageUrl}`
     : liveTileUrl;
 
   // Multi-spectral calculations based on mean NDVI

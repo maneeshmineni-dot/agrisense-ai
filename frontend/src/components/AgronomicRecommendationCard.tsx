@@ -53,7 +53,8 @@ export default function AgronomicRecommendationCard({
   useEffect(() => {
     if (recommendation?.recommended_crop) {
       const crop = encodeURIComponent(recommendation.recommended_crop);
-      fetch(`http://localhost:8000/api/mandi-prices?crop=${crop}`)
+      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+      fetch(`${backendUrl}/api/mandi-prices?crop=${crop}`)
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
           if (data?.mandi_data) {

@@ -120,7 +120,7 @@ export default function LiveTelemetryGauges({
             <div className="mt-3 pt-2 flex items-center justify-between bg-[#F0EBE5]/40 p-2.5 rounded-xl border border-[#DED8CF]/60 text-xs">
               <span className="text-[#78786C] font-medium">Optical Capture</span>
               <a
-                href={`http://localhost:8000${sat.image_url}`}
+                href={`${process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000"}${sat.image_url}`}
                 target="_blank"
                 rel="noreferrer"
                 className="text-[#5D7052] font-bold underline hover:text-[#3E4C37]"
